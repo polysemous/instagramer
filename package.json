@@ -1,0 +1,9 @@
+{
+  "name": "instagramer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simple local web app for downloading YouTube or Instagram videos with yt-dlp.",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

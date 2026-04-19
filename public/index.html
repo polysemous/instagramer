@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Video Downloader</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="panel">
+        <p class="eyebrow">Local yt-dlp downloader</p>
+        <h1>Download a YouTube or Instagram video</h1>
+        <p class="intro">
+          Paste a video URL. The app will fetch it on this machine and hand the file back to your browser as a normal download.
+        </p>
+
+        <form id="download-form">
+          <label for="url">Video URL</label>
+          <input
+            id="url"
+            name="url"
+            type="url"
+            placeholder="https://www.instagram.com/reel/..."
+            required
+          />
+
+          <button id="submit-button" type="submit">Download video</button>
+        </form>
+
+        <div class="notes">
+          <p>Supported sources:</p>
+          <ul>
+            <li><code>youtube.com</code> and <code>youtu.be</code></li>
+            <li><code>instagram.com</code> reels and posts</li>
+          </ul>
+        </div>
+
+        <pre id="status" class="status">Waiting for input.</pre>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("download-form");
+      const status = document.getElementById("status");
+      const button = document.getElementById("submit-button");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const formData = new FormData(form);
+        const payload = {
+          url: formData.get("url")
+        };
+
+        button.disabled = true;
+        status.textContent = "Downloading on the server. Your browser download will begin when it is ready.";
+
+        try {
+          const response = await fetch("/api/download", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.error || "Download failed.");
+          }
+
+          status.textContent = `${result.message}\nFile: ${result.fileName}`;
+          const downloadLink = document.createElement("a");
+          downloadLink.href = `/api/file/${result.downloadId}`;
+          downloadLink.download = result.fileName;
+          document.body.appendChild(downloadLink);
+          downloadLink.click();
+          downloadLink.remove();
+        } catch (error) {
+          status.textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
