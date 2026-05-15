@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-engine: codex
+engine: copilot
 safe-outputs:
   create-issue:
 ---
